@@ -19,6 +19,50 @@
       tags: ["always"]
       no_log: true
 
+    - name: "NBU-{{ nbu_role | upper }}-{{ nbu_playbook_type | upper }} -> Charger les variables multi-site (nbu_site, nbu_sites)"
+      ansible.builtin.include_vars: "vars/nbu_sites.yml"
+      when: nbu_cert_management | bool
+
+    - name: "NBU-{{ nbu_role | upper }}-{{ nbu_playbook_type | upper }} -> Préparer les credentials API pour le site ciblé ({{ nbu_site }})"
+      ansible.builtin.set_fact:
+        nbu_primary_server_ans: "{{ nbu_sites[nbu_site].nbu_primary_server_ans }}"
+        nbu_rbac_user: "{{ nbu_sites[nbu_site].nbuxway_username }}"
+        nbu_rbac_user_password: "{{ nbu_sites[nbu_site].nbuxway_password }}"
+        nbu_api_hostname: "{{ nbu_sites[nbu_site].nbu_api_hostname }}"
+        nbu_api_base_url: "{{ nbu_sites[nbu_site].netbackup_host }}/"
+        nbu_api_content_type: application/json
+        nbu_api_validate_certs: false
+        nbu_api_ca_path: ""
+        nbu_api_no_log: true
+        netbackup_api_version: "{{ nbu_sites[nbu_site].netbackup_api_version }}"
+        # Les rôles du bloc roles: (dont 'netbackup') n'ont pas encore tourné à ce stade
+        nbap_partial_install_detected: false
+        user_action: login
+      when: nbu_cert_management | bool
+      no_log: true
+
+    - name: "NBU-{{ nbu_role | upper }}-{{ nbu_playbook_type | upper }} -> Se connecter à l'API NetBackup"
+      ansible.builtin.include_role:
+        name: 'netbackup/common/rest_api_integration/get_access_token'
+      when: nbu_cert_management | bool
+
+    - name: "NBU-{{ nbu_role | upper }}-{{ nbu_playbook_type | upper }} -> Créer le security token d'enrôlement client"
+      ansible.builtin.include_role:
+        name: 'netbackup/common/rest_api_integration/get_security_token'
+      vars:
+        nbu_api_version: "{{ netbackup_api_version }}"
+      when: nbu_cert_management | bool
+
+    - name: "NBU-{{ nbu_role | upper }}-{{ nbu_playbook_type | upper }} -> Clôturer la session API"
+      ansible.builtin.set_fact:
+        user_action: logout
+      when: nbu_cert_management | bool
+
+    - name: "NBU-{{ nbu_role | upper }}-{{ nbu_playbook_type | upper }} -> Se déconnecter de l'API NetBackup"
+      ansible.builtin.include_role:
+        name: 'netbackup/common/rest_api_integration/get_access_token'
+      when: nbu_cert_management | bool
+
   roles:
     - role: 'netbackup' # Load netbackup common defaults
     - role: 'netbackup/win32nt' # Load netbackup default vars

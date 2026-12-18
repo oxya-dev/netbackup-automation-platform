@@ -4,19 +4,33 @@
 # Site ciblé : 'loos' ou 'em1' (surchargeable via -e nbu_site=em1)
 nbu_site: loos
 
-# Variables propres à chaque site (primary server, API NetBackup, credentials Conjur)
+# Variables propres à chaque site
 nbu_sites:
   loos:
-    nbu_primary_server_ans: lo3nbumsr01adm.hcp.oxya.local
+    # Hostname utilisé pour les appels REST API NetBackup (login, security tokens, ...)
+    nbu_api_hostname: lo3nbumsr01adm.hcp.oxya.local
     netbackup_host: "https://lo3nbumsr01adm.hcp.oxya.local:1556/netbackup"
     netbackup_api_version: "14.0"
     nbuxway_username: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220275-nbuxway/username') }}"
     nbuxway_password: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220275-nbuxway/password') }}"
+    # Primary server réel + empreinte de certificat, utilisés pour l'enrôlement NBCA des clients (nbu_primary_certdetails)
+    nbu_primary_server_ans: lo3nbumsr01.hcp.oxya.local
+    nbu_server_fingerPrint: "BB:71:5F:E9:8F:FC:84:E3:CE:EE:96:51:EE:2F:04:61:4D:7A:85:21:E0:2F:21:33:25:8C:14:69:31:25:A8:5D"
   em1:
-    nbu_primary_server_ans: em1nbumsr01adm.hcp.oxya.local
+    nbu_api_hostname: em1nbumsr01adm.hcp.oxya.local
     netbackup_host: "https://em1nbumsr01adm.hcp.oxya.local:1556/netbackup"
     netbackup_api_version: "14.0"
     nbuxway_username: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220274-nbuxway/username') }}"
     nbuxway_password: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220274-nbuxway/password') }}"
+    nbu_primary_server_ans: em1nbumsr01.hcp.oxya.local
+    nbu_server_fingerPrint: "62:38:D1:55:83:C2:E8:AF:35:61:14:8E:1B:F3:B1:04:C4:01:E4:12:F8:5D:78:77:D4:02:4D:86:DF:1E:41:C8"
+
+# Consommé par roles/netbackup/common/nbu_get_certificate (enrôlement NBCA).
+# nbu_server_authorization_token est un token à usage limité : il doit être généré juste avant
+# via roles/netbackup/common/rest_api_integration/get_security_token (set_fact), pas stocké en dur ici.
+nbu_primary_certdetails:
+  - hostname: "{{ nbu_sites[nbu_site].nbu_primary_server_ans }}"
+    nbu_server_fingerPrint: "{{ nbu_sites[nbu_site].nbu_server_fingerPrint }}"
+    nbu_server_authorization_token: "{{ nbu_server_authorization_token }}"
 
 # EOF

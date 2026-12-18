@@ -38,6 +38,8 @@
 - name: "NBU-GET-SECURITY-TOKEN -> Set the security token facts"
   ansible.builtin.set_fact:
     nbu_security_token: "{{ task_security_token_result.json }}"
+    # Utilisé pour renseigner nbu_primary_certdetails[].nbu_server_authorization_token lors de l'enrôlement NBCA
+    nbu_server_authorization_token: "{{ task_security_token_result.json.tokenValue }}"
   no_log: "{{ nbu_api_no_log | bool }}"
 
 # EOF

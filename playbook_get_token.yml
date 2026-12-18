@@ -25,7 +25,7 @@
       ansible.builtin.set_fact:
         nbu_rbac_user: "{{ nbu_sites[nbu_site].nbuxway_username }}"
         nbu_rbac_user_password: "{{ nbu_sites[nbu_site].nbuxway_password }}"
-        nbu_api_hostname: "{{ nbu_sites[nbu_site].nbu_primary_server_ans }}"
+        nbu_api_hostname: "{{ nbu_sites[nbu_site].nbu_api_hostname }}"
         nbu_api_base_url: "{{ nbu_sites[nbu_site].netbackup_host }}/"
         nbu_api_content_type: application/json
         nbu_api_validate_certs: false
@@ -49,9 +49,13 @@
         nbu_security_token_allowed_count: "{{ netbackup_security_token_allowed_count }}"
         nbu_security_token_valid_for: "{{ netbackup_security_token_valid_for }}"
 
-    - name: Afficher la réponse complète
+    - name: "Afficher le nbu_server_authorization_token (à utiliser dans nbu_primary_certdetails)"
       debug:
-        var: nbu_security_token
+        var: nbu_server_authorization_token
+
+    - name: Afficher nbu_primary_certdetails prêt pour l'enrôlement NBCA
+      debug:
+        var: nbu_primary_certdetails
 
     - name: Clôturer la session API
       ansible.builtin.set_fact:
