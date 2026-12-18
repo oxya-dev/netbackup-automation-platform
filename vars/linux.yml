@@ -51,8 +51,26 @@ nbu_api_no_log: true
 # Default: Output of `uname -n`. In case, FQDN is to be set, uncomment the var.
 # nbu_client_name_ans: "{{ ansible_fqdn }}"
 
+# Site ciblé : 'loos' ou 'em1' (surchargeable via -e nbu_site=em1)
+nbu_site: loos
+
+# Variables propres à chaque site (primary server, API NetBackup, credentials Conjur)
+nbu_sites:
+  loos:
+    nbu_primary_server_ans: lo3nbumsr01adm.hcp.oxya.local
+    netbackup_host: "https://lo3nbumsr01adm.hcp.oxya.local:1556/netbackup"
+    netbackup_api_version: "14.0"
+    nbuxway_username: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220275-nbuxway/username') }}"
+    nbuxway_password: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220275-nbuxway/password') }}"
+  em1:
+    nbu_primary_server_ans: em1nbumsr01adm.hcp.oxya.local
+    netbackup_host: "https://em1nbumsr01adm.hcp.oxya.local:1556/netbackup"
+    netbackup_api_version: "14.0"
+    nbuxway_username: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220274-nbuxway/username') }}"
+    nbuxway_password: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220274-nbuxway/password') }}"
+
 # This is requried only in case of Media and Client
-nbu_primary_server_ans: PRIMARY01
+nbu_primary_server_ans: "{{ nbu_sites[nbu_site].nbu_primary_server_ans }}"
 # If using a masked primary for initial install, set the value to true to ignore connectivity validation and continue execution.
 ignore_primary_connectivity_failures: false
 skip_primary_version_compatibility_check: false # Skip Primary server version compatibility check

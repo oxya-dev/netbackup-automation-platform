@@ -3,10 +3,6 @@
   hosts: all
   gather_facts: no
   vars:
-    netbackup_host: "https://lo3nbumsr01adm/netbackup"
-    # Identifiants récupérés depuis le coffre CyberArk Conjur côté AWX
-    nbuxway_lo3_username: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220275-nbuxway/username') }}"
-    nbuxway_lo3_password: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220275-nbuxway/password') }}"
     # À renseigner : policy NetBackup à sauvegarder (obligatoire)
     netbackup_policy_name: ""
     # Optionnel : liste de clients à cibler (vide = tous les clients de la policy)
@@ -20,14 +16,24 @@
     netbackup_security_token_valid_for: 86313600
 
   tasks:
+    - name: Charger les variables de site (nbu_site, nbu_sites)
+      ansible.builtin.include_vars: "vars/win32nt.yml"
+
+    - name: "Résoudre les variables du site ciblé ({{ nbu_site }})"
+      ansible.builtin.set_fact:
+        netbackup_host: "{{ nbu_sites[nbu_site].netbackup_host }}"
+        netbackup_api_version: "{{ nbu_sites[nbu_site].netbackup_api_version }}"
+        nbuxway_username: "{{ nbu_sites[nbu_site].nbuxway_username }}"
+        nbuxway_password: "{{ nbu_sites[nbu_site].nbuxway_password }}"
+
     - name: Récupérer le token JWT
       ansible.builtin.uri:
         url: "{{ netbackup_host }}/login"
         method: POST
         body_format: json
         body:
-          userName: "{{ nbuxway_lo3_username }}"
-          password: "{{ nbuxway_lo3_password }}"
+          userName: "{{ nbuxway_username }}"
+          password: "{{ nbuxway_password }}"
         validate_certs: no
         return_content: yes
         status_code: [200, 201]
@@ -43,9 +49,9 @@
         method: POST
         body_format: json
         headers:
-          Accept: "application/vnd.netbackup+json;version=14.0"
+          Accept: "application/vnd.netbackup+json;version={{ netbackup_api_version }}"
           Authorization: "Bearer {{ login_result.json.token }}"
-          Content-Type: "application/vnd.netbackup+json;version=14.0"
+          Content-Type: "application/vnd.netbackup+json;version={{ netbackup_api_version }}"
         body:
           tokenName: "{{ netbackup_security_token_name }}"
           reason: "{{ netbackup_security_token_reason }}"
