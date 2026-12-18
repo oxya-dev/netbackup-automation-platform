@@ -14,43 +14,39 @@
     netbackup_security_token_reason: "Client enrollment"
     netbackup_security_token_allowed_count: 99999
     netbackup_security_token_valid_for: 86313600
+    # Le rôle get_access_token ne s'exécute pas dans un contexte d'installation
+    nbap_partial_install_detected: false
 
   tasks:
     - name: Charger les variables de site (nbu_site, nbu_sites)
-      ansible.builtin.include_vars: "vars/win32nt.yml"
+      ansible.builtin.include_vars: "vars/nbu_sites.yml"
 
-    - name: "Résoudre les variables du site ciblé ({{ nbu_site }})"
+    - name: "Préparer les credentials API pour le site ciblé ({{ nbu_site }})"
       ansible.builtin.set_fact:
-        netbackup_host: "{{ nbu_sites[nbu_site].netbackup_host }}"
+        nbu_rbac_user: "{{ nbu_sites[nbu_site].nbuxway_username }}"
+        nbu_rbac_user_password: "{{ nbu_sites[nbu_site].nbuxway_password }}"
+        nbu_api_hostname: "{{ nbu_sites[nbu_site].nbu_primary_server_ans }}"
+        nbu_api_base_url: "{{ nbu_sites[nbu_site].netbackup_host }}/"
+        nbu_api_content_type: application/json
+        nbu_api_validate_certs: false
+        nbu_api_ca_path: ""
+        nbu_api_no_log: true
         netbackup_api_version: "{{ nbu_sites[nbu_site].netbackup_api_version }}"
-        nbuxway_username: "{{ nbu_sites[nbu_site].nbuxway_username }}"
-        nbuxway_password: "{{ nbu_sites[nbu_site].nbuxway_password }}"
+        user_action: login
+      no_log: true
 
-    - name: Récupérer le token JWT
+    - name: Se connecter et récupérer le token d'accès
+      ansible.builtin.include_role:
+        name: 'netbackup/common/rest_api_integration/get_access_token'
+
+    - name: " Appeler /security/securitytokens avec le token obtenu"
       ansible.builtin.uri:
-        url: "{{ netbackup_host }}/login"
-        method: POST
-        body_format: json
-        body:
-          userName: "{{ nbuxway_username }}"
-          password: "{{ nbuxway_password }}"
-        validate_certs: no
-        return_content: yes
-        status_code: [200, 201]
-      register: login_result
-
-    - name: Afficher le token
-      debug:
-        var: login_result.json.token
-
-    - name: " Appeler /security/securitytokens avec le JWT"
-      ansible.builtin.uri:
-        url: "{{ netbackup_host }}/security/securitytokens"
+        url: "{{ nbu_api_base_url }}security/securitytokens"
         method: POST
         body_format: json
         headers:
           Accept: "application/vnd.netbackup+json;version={{ netbackup_api_version }}"
-          Authorization: "Bearer {{ login_result.json.token }}"
+          Authorization: "Bearer {{ user_access_token }}"
           Content-Type: "application/vnd.netbackup+json;version={{ netbackup_api_version }}"
         body:
           tokenName: "{{ netbackup_security_token_name }}"
@@ -69,4 +65,12 @@
     - name: Afficher la réponse complète
       debug:
         var: security_token_result.json
+
+    - name: Clôturer la session API
+      ansible.builtin.set_fact:
+        user_action: logout
+
+    - name: Se déconnecter de la session API
+      ansible.builtin.include_role:
+        name: 'netbackup/common/rest_api_integration/get_access_token'
 

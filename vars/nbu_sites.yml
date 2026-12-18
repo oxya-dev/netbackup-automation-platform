@@ -1,0 +1,22 @@
+---
+# $Copyright: Copyright (c) 2026 Cohesity, Inc. All rights reserved $
+
+# Site ciblé : 'loos' ou 'em1' (surchargeable via -e nbu_site=em1)
+nbu_site: loos
+
+# Variables propres à chaque site (primary server, API NetBackup, credentials Conjur)
+nbu_sites:
+  loos:
+    nbu_primary_server_ans: lo3nbumsr01adm.hcp.oxya.local
+    netbackup_host: "https://lo3nbumsr01adm.hcp.oxya.local:1556/netbackup"
+    netbackup_api_version: "14.0"
+    nbuxway_username: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220275-nbuxway/username') }}"
+    nbuxway_password: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220275-nbuxway/password') }}"
+  em1:
+    nbu_primary_server_ans: em1nbumsr01adm.hcp.oxya.local
+    netbackup_host: "https://em1nbumsr01adm.hcp.oxya.local:1556/netbackup"
+    netbackup_api_version: "14.0"
+    nbuxway_username: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220274-nbuxway/username') }}"
+    nbuxway_password: "{{ lookup('cyberark.conjur.conjur_variable', 'Vault-Prd/LOB-restricted/r-OXYA-CLOUD-FR/UNIX-LOC-220274-nbuxway/password') }}"
+
+# EOF
