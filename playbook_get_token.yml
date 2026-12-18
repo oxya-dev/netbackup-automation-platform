@@ -39,32 +39,19 @@
       ansible.builtin.include_role:
         name: 'netbackup/common/rest_api_integration/get_access_token'
 
-    - name: " Appeler /security/securitytokens avec le token obtenu"
-      ansible.builtin.uri:
-        url: "{{ nbu_api_base_url }}security/securitytokens"
-        method: POST
-        body_format: json
-        headers:
-          Accept: "application/vnd.netbackup+json;version={{ netbackup_api_version }}"
-          Authorization: "Bearer {{ user_access_token }}"
-          Content-Type: "application/vnd.netbackup+json;version={{ netbackup_api_version }}"
-        body:
-          tokenName: "{{ netbackup_security_token_name }}"
-          reason: "{{ netbackup_security_token_reason }}"
-          allowedCount: "{{ netbackup_security_token_allowed_count | int }}"
-          validFor: "{{ netbackup_security_token_valid_for | int }}"
-        validate_certs: no
-        return_content: yes
-        status_code: [200, 201]
-        timeout: 30
-      register: security_token_result
-      retries: 3
-      delay: 5
-      until: security_token_result is succeeded
+    - name: "Créer le security token d'enrôlement client"
+      ansible.builtin.include_role:
+        name: 'netbackup/common/rest_api_integration/get_security_token'
+      vars:
+        nbu_api_version: "{{ netbackup_api_version }}"
+        nbu_security_token_name: "{{ netbackup_security_token_name }}"
+        nbu_security_token_reason: "{{ netbackup_security_token_reason }}"
+        nbu_security_token_allowed_count: "{{ netbackup_security_token_allowed_count }}"
+        nbu_security_token_valid_for: "{{ netbackup_security_token_valid_for }}"
 
     - name: Afficher la réponse complète
       debug:
-        var: security_token_result.json
+        var: nbu_security_token
 
     - name: Clôturer la session API
       ansible.builtin.set_fact:

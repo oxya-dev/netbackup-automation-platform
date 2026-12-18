@@ -1,0 +1,43 @@
+---
+# $Copyright: Copyright (c) 2026 Cohesity, Inc. All rights reserved $
+
+###########################################################
+#### Create a client enrollment security token - ("Linux/Windows") ####
+###########################################################
+
+- name: "NBU-GET-SECURITY-TOKEN -> Create a security token for client enrollment: {{ nbu_security_token_name }}"
+  ansible.builtin.uri:
+    url: "{{ nbu_api_base_url + 'security/securitytokens' }}"
+    method: POST
+    headers:
+      Accept: "application/vnd.netbackup+json;version={{ nbu_api_version }}"
+      Content-Type: "application/vnd.netbackup+json;version={{ nbu_api_version }}"
+      Authorization: "Bearer {{ user_access_token }}"
+    body:
+      tokenName: "{{ nbu_security_token_name }}"
+      reason: "{{ nbu_security_token_reason }}"
+      allowedCount: "{{ nbu_security_token_allowed_count | int }}"
+      validFor: "{{ nbu_security_token_valid_for | int }}"
+    body_format: json
+    status_code: 200, 201, 401
+    validate_certs: "{{ nbu_api_validate_certs }}"
+    ca_path: "{{ nbu_api_ca_path }}"
+  no_log: "{{ nbu_api_no_log | bool }}"
+  failed_when: false
+  register: task_security_token_result
+  retries: 3
+  delay: 5
+  until: task_security_token_result.status in [200, 201]
+
+- name: "NBU-GET-SECURITY-TOKEN -> Failed to create security token: {{ nbu_security_token_name }}"
+  ansible.builtin.assert:
+    that: task_security_token_result.status in [200, 201]
+    fail_msg: "{{ task_security_token_result.json.errorMessage | default(task_security_token_result.json) }}"
+    quiet: false
+
+- name: "NBU-GET-SECURITY-TOKEN -> Set the security token facts"
+  ansible.builtin.set_fact:
+    nbu_security_token: "{{ task_security_token_result.json }}"
+  no_log: "{{ nbu_api_no_log | bool }}"
+
+# EOF

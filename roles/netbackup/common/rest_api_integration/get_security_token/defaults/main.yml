@@ -1,0 +1,11 @@
+---
+# $Copyright: Copyright (c) 2026 Cohesity, Inc. All rights reserved $
+
+# API media type version used for the security/securitytokens endpoint
+nbu_api_version: "14.0"
+
+# Security token to be used for NetBackup client enrollment
+nbu_security_token_name: "ansible-{{ inventory_hostname }}-{{ lookup('pipe', 'date +%Y%m%dT%H%M%S') }}"
+nbu_security_token_reason: "Client enrollment"
+nbu_security_token_allowed_count: 99999
+nbu_security_token_valid_for: 86313600
