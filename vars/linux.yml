@@ -36,6 +36,10 @@ comment_eeb_ordered: >
         10.1.1.0:
          - "<eebinstall_name>"
 
+# NetBackup Package Artifactory Repository (RPM/YUM) - voir README.md "Artifactory URL layout (POSIX)"
+nbu_artifactory_repo_base_url: "file:///mnt/sources/linux/client/{{ nbu_version }}/"
+nbu_path_repo_base_pkg: "NetBackup_{{ nbu_version }}_CLIENTS2/NBClients/anb/"
+
 # Software Repo - TLS certificate validation for package downloads
 nbu_repo_validate_certs: true
 
