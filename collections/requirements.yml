@@ -21,6 +21,6 @@ collections:
     version: main
   # Dependance transitive de community.general ; sans entree explicite, ansible-galaxy
   # tente de la resoudre via le serveur Galaxy configure (indisponible en environnement ferme).
-  - name: https://github.com/ansible-collections/community.library_inventory_filtering_v1.git
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
     type: git
-    version: main
+    version: stable-1
