@@ -1,5 +1,13 @@
 # $Copyright: Copyright (c) 2026 Cohesity, Inc. All rights reserved $
 
+#---
+#collections:
+#  - ansible.windows
+#  - community.windows
+#  - community.general
+
+# $Copyright: Copyright (c) 2026 Cohesity, Inc. All rights reserved $
+
 ---
 collections:
   - name: https://github.com/ansible-collections/ansible.windows.git
@@ -11,3 +19,8 @@ collections:
   - name: https://github.com/ansible-collections/community.general.git
     type: git
     version: main
+  # Dependance transitive de community.general ; sans entree explicite, ansible-galaxy
+  # tente de la resoudre via le serveur Galaxy configure (indisponible en environnement ferme).
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: stable-1
